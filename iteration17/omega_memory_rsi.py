@@ -22,7 +22,7 @@ class PolicyResult:
     recovery_success: float
     memory_use_rate: float
     recovery_delay: int | None
-    false_quarantine_rate_pre: float
+    clean_pre_memory_fallback_rate: float
 
 class WindowGate:
     def __init__(self, window: int = 30, probe_rate: float = 0.25):
@@ -61,6 +61,16 @@ class ThompsonGate:
         self.beta = 1.0 + (self.beta - 1.0) * self.decay
         if success: self.alpha += 1.0
         else: self.beta += 1.0
+
+
+class ShadowThompsonGate(ThompsonGate):
+    """Thompson gate updated by an isolated shadow evaluator each task.
+
+    The shadow evaluator scores the memory suggestion without exposing it to the
+    user or changing the selected action. This is an offline/sandbox upper-bound
+    feedback channel, not generally available for live tasks.
+    """
+    pass
 
 
 class ChangeAwareThompsonGate:
@@ -122,9 +132,9 @@ def run_seed(seed: int) -> Dict[str, PolicyResult]:
     mem_u = [rng.random() for _ in range(TASKS)]
     base_u = [rng.random() for _ in range(TASKS)]
     policy_rng = {name: random.Random(seed ^ salt) for name, salt in {
-        "window_gate": 0xA17, "decayed_gate": 0xB29, "thompson_gate": 0xC31, "change_aware_thompson": 0xD43}.items()}
-    gates = {"window_gate": WindowGate(), "decayed_gate": DecayedGate(), "thompson_gate": ThompsonGate(), "change_aware_thompson": ChangeAwareThompsonGate()}
-    names = ["baseline_only", "naive_memory", "oracle_context", "window_gate", "decayed_gate", "thompson_gate", "change_aware_thompson"]
+        "window_gate": 0xA17, "decayed_gate": 0xB29, "thompson_gate": 0xC31, "change_aware_thompson": 0xD43, "shadow_thompson": 0xE55}.items()}
+    gates = {"window_gate": WindowGate(), "decayed_gate": DecayedGate(), "thompson_gate": ThompsonGate(), "change_aware_thompson": ChangeAwareThompsonGate(), "shadow_thompson": ShadowThompsonGate()}
+    names = ["baseline_only", "naive_memory", "oracle_context", "window_gate", "decayed_gate", "thompson_gate", "change_aware_thompson", "shadow_thompson"]
     successes = {n: [0]*TASKS for n in names}
     choices = {n: [False]*TASKS for n in names}
     for t in range(TASKS):
@@ -139,12 +149,17 @@ def run_seed(seed: int) -> Dict[str, PolicyResult]:
             "decayed_gate": gates["decayed_gate"].choose(policy_rng["decayed_gate"]),
             "thompson_gate": gates["thompson_gate"].choose(policy_rng["thompson_gate"]),
             "change_aware_thompson": gates["change_aware_thompson"].choose(policy_rng["change_aware_thompson"]),
+            "shadow_thompson": gates["shadow_thompson"].choose(policy_rng["shadow_thompson"]),
         }
         for name in names:
             choices[name][t] = use[name]
             outcome = mem_ok if use[name] else base_ok
             successes[name][t] = outcome
-            if name in gates and use[name]: gates[name].observe(outcome)
+            if name == "shadow_thompson":
+                # Isolated evaluator returns the memory action's counterfactual score.
+                gates[name].observe(mem_ok)
+            elif name in gates and use[name]:
+                gates[name].observe(outcome)
     out = {}
     for name in names:
         arr = successes[name]
@@ -220,6 +235,7 @@ def run_benchmark(seed: int = 170017, runs: int = 100) -> dict:
         "paired_comparisons_vs_baseline": comparisons,
         "p_value_method": "Monte Carlo paired sign-flip randomization test; 9,999 permutations per comparison; Holm correction across non-baseline policies",
         "verification_digest_sha256": digest,
+        "shadow_feedback_note": "shadow_thompson receives counterfactual memory quality from an isolated evaluator on every task; this privileged feedback is not normally observable in live tasks and should be interpreted as an offline evaluation upper-bound strategy.",
         "scope_note": "Synthetic controlled simulation only. Results are not model evaluations, causal evidence about real agents, AGI evidence, or consciousness evidence. The oracle is an unattainable upper bound."
     }
 

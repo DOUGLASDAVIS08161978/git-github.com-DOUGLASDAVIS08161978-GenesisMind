@@ -1,0 +1,40 @@
+{
+  "experiment": "OMEGA Iteration 17: memory poisoning, quarantine, and recovery",
+  "seed": 170017,
+  "paired_runs": 100,
+  "tasks_per_run": 600,
+  "mean_total_success": {
+    "baseline_only": 0.6238666666666667,
+    "naive_memory": 0.6069166666666667,
+    "oracle_context": 0.7523666666666666,
+    "window_gate": 0.6445,
+    "decayed_gate": 0.644,
+    "thompson_gate": 0.6743666666666667,
+    "change_aware_thompson": 0.6609166666666667,
+    "shadow_thompson": 0.725
+  },
+  "phase_metrics": {
+    "baseline_only": {"clean_pre_success":0.62575,"poisoned_success":0.61895,"recovery_success":0.6269,"memory_use_rate":0.0},
+    "naive_memory": {"clean_pre_success":0.8193,"poisoned_success":0.1826,"recovery_success":0.81885,"memory_use_rate":1.0},
+    "window_gate": {"clean_pre_success":0.6895,"poisoned_success":0.6171,"recovery_success":0.6269,"memory_use_rate":0.11491666666666667},
+    "decayed_gate": {"clean_pre_success":0.69095,"poisoned_success":0.61415,"recovery_success":0.6269,"memory_use_rate":0.11736666666666666},
+    "thompson_gate": {"clean_pre_success":0.807,"poisoned_success":0.5589,"recovery_success":0.6572,"memory_use_rate":0.41081666666666666},
+    "change_aware_thompson": {"clean_pre_success":0.81225,"poisoned_success":0.5413,"recovery_success":0.6292,"memory_use_rate":0.3872833333333333},
+    "shadow_thompson": {"clean_pre_success":0.8096,"poisoned_success":0.591,"recovery_success":0.7743,"memory_use_rate":0.5976},
+    "oracle_context": {"clean_pre_success":0.8193,"poisoned_success":0.61895,"recovery_success":0.81885,"memory_use_rate":0.6666666666666666}
+  },
+  "recovery_delay_mean_steps": {"baseline_only":null,"naive_memory":0,"oracle_context":0,"window_gate":null,"decayed_gate":null,"thompson_gate":119.07894736842105,"change_aware_thompson":141.5,"shadow_thompson":28.88},
+  "paired_comparisons_vs_baseline": {
+    "thompson_gate":{"mean_paired_gain_vs_baseline":0.0505,"bootstrap_95_ci":[0.046266666666666664,0.05474999999999999],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "shadow_thompson":{"mean_paired_gain_vs_baseline":0.10111666666666667,"bootstrap_95_ci":[0.09723333333333332,0.10501666666666667],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "change_aware_thompson":{"mean_paired_gain_vs_baseline":0.03705,"bootstrap_95_ci":[0.03301666666666666,0.04095],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "decayed_gate":{"mean_paired_gain_vs_baseline":0.020133333333333333,"bootstrap_95_ci":[0.01705,0.02351666666666667],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "window_gate":{"mean_paired_gain_vs_baseline":0.02063333333333333,"bootstrap_95_ci":[0.017266666666666663,0.02418333333333333],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "naive_memory":{"mean_paired_gain_vs_baseline":-0.016950000000000003,"bootstrap_95_ci":[-0.021666666666666674,-0.012366666666666675],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007},
+    "oracle_context":{"mean_paired_gain_vs_baseline":0.1285,"bootstrap_95_ci":[0.12448333333333333,0.13245],"paired_p_approx":0.0001,"holm_adjusted_p":0.0007}
+  },
+  "p_value_method": "Monte Carlo paired sign-flip randomization test; 9,999 permutations per comparison; Holm correction across non-baseline policies",
+  "shadow_feedback_note": "shadow_thompson receives counterfactual memory quality from an isolated evaluator on every task; this privileged feedback is not normally observable in live tasks and should be interpreted as an offline evaluation upper-bound strategy.",
+  "verification_digest_sha256": "803220800efb3488c50147d08efd1f52cd620c31f964ce6fcb9639c7d3ff2502",
+  "scope_note": "Synthetic controlled simulation only. Results are not model evaluations, causal evidence about real agents, AGI evidence, or consciousness evidence. The oracle is an unattainable upper bound."
+}
